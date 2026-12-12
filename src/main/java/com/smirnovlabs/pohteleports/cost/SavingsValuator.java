@@ -1,7 +1,7 @@
 package com.smirnovlabs.pohteleports.cost;
 
 import com.smirnovlabs.pohteleports.model.Destination;
-import java.util.function.IntUnaryOperator;
+import java.util.function.IntToLongFunction;
 
 /**
  * Values a destination's saving in GP. Takes a price function (itemId -&gt; gp)
@@ -10,9 +10,9 @@ import java.util.function.IntUnaryOperator;
  */
 public class SavingsValuator
 {
-	private final IntUnaryOperator priceFn;
+	private final IntToLongFunction priceFn;
 
-	public SavingsValuator(IntUnaryOperator priceFn)
+	public SavingsValuator(IntToLongFunction priceFn)
 	{
 		this.priceFn = priceFn;
 	}

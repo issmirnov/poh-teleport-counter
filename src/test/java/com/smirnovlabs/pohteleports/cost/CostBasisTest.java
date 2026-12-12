@@ -1,14 +1,14 @@
 package com.smirnovlabs.pohteleports.cost;
 
 import java.util.Map;
-import java.util.function.IntUnaryOperator;
+import java.util.function.IntToLongFunction;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 public class CostBasisTest
 {
 	// price: itemId -> gp
-	private final IntUnaryOperator price = id ->
+	private final IntToLongFunction price = id ->
 	{
 		switch (id)
 		{
