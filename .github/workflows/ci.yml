@@ -4,6 +4,12 @@ on:
   push:
     branches: [ main ]
   pull_request:
+  # Daily build against the newest RuneLite release. The Plugin Hub disables
+  # plugins that stop compiling after a client API change; this catches the
+  # break first. GitHub emails whoever last edited this cron line on failure.
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,10 +30,12 @@ jobs:
           cache: gradle
 
       # `build` runs compile + unit tests + checkstyle — the same gate as local dev.
+      # --refresh-dependencies re-resolves `latest.release` so a restored Gradle
+      # cache cannot pin an older RuneLite client than the Hub builds against.
       - name: Build, test & checkstyle
         run: |
           chmod +x gradlew
-          ./gradlew build --stacktrace --no-daemon
+          ./gradlew build --stacktrace --no-daemon --refresh-dependencies
 
       - name: Upload test reports on failure
         if: failure()
@@ -36,3 +44,18 @@ jobs:
           name: test-reports
           path: build/reports/tests/
           if-no-files-found: ignore
+
+  # GitHub turns off scheduled workflows in public repos after 60 days without
+  # repository activity. Re-enabling the workflow through the API resets that
+  # timer, so the daily check keeps running while the repo sits idle.
+  keepalive:
+    name: Keep schedule enabled
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable ci.yml --repo "$GITHUB_REPOSITORY"
